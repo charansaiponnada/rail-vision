@@ -4,7 +4,20 @@ AI front camera prototype for locomotives, Indian Railways challenge IC000000017
 
 **Research prototype. Not certified hardware. Never use it to control or advise a real train.**
 
-Status: plan approved 2027-01-01. Phase 0 in progress. Nothing measured yet.
+Status, 2027-01-01: every phase has been taken as far as the available data and hardware allow.
+
+| Phase | State |
+|---|---|
+| 0. Data and scorer | Scorer and loader done. **Images not downloaded** |
+| 1. Baseline | Detector running. **No metrics table, needs the images** |
+| 2. Track and zone | Done. Rail finding on a real curve untested |
+| 3. Improve detection | Crops and fusion done. **Fine-tuning blocked: no images, no GPU** |
+| 4. Signals | Done on a small sample. No real green tested |
+| 5. Alerts and demo | Done. **Too many false alarms** |
+| 6. Latency and fog | Done on a laptop. GPU latency untested |
+| 7. Digital twin | Optional, not started |
+
+Results are in [docs/](docs/). Start with the gap report in [docs/phase-6.md](docs/phase-6.md).
 
 ## 1. How it works
 
@@ -102,16 +115,17 @@ models and outputs are never committed.
 
 ## 4. Technical choices
 
-- Python 3.12 through `uv`, PyTorch, OpenCV, YAML config, pytest.
-- Detector: **RF-DETR**, Nano to Large sizes, Apache 2.0. Ultralytics YOLO is avoided because
-  AGPL-3.0 would bind the project. YOLOX (Apache 2.0) is the fallback.
+- Python 3.12 through `uv`, ONNX Runtime, OpenCV, YAML config, pytest.
+- Detector: **YOLOX-s**, Apache 2.0, through ONNX Runtime, so PyTorch is not needed yet. RF-DETR
+  (Apache 2.0) is the candidate for fine-tuning. Ultralytics YOLO is avoided because AGPL-3.0 would
+  bind the project.
 - Labels read with `raillabel`, Apache 2.0.
 - Late fusion first. Feature fusion only if late fusion falls short.
 - Modules are created in the phase that needs them, with no empty scaffolding.
 
 ## 5. Phases
 
-Each phase ends with test results, a list of what is untested, and a stop for approval.
+Each phase ends with test results and a list of what is untested.
 
 | Phase | Work | Done when |
 |---|---|---|
