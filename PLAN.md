@@ -4,7 +4,7 @@ AI front camera prototype for locomotives, Indian Railways challenge IC000000017
 
 **Research prototype. Not certified hardware. Never use it to control or advise a real train.**
 
-Status: awaiting approval. No code written, no data downloaded, nothing measured.
+Status: plan approved 2027-01-01. Phase 0 in progress. Nothing measured yet.
 
 ## 1. How it works
 
@@ -158,7 +158,7 @@ Out of scope: IEC compliance, enclosures, real FogPass, braking control.
 
 ## 7. Decisions needed
 
-1. **Approve this plan and order?**
+1. ~~Approve this plan and order?~~ Approved 2027-01-01.
 2. **Phase 3 GPU:** free Colab or Kaggle, a rented GPU, or another machine? Not needed before then.
 3. **Indian footage:** can you get permission for any? This most limits Phase 4.
 4. **Portfolio piece or formal proposal?** A formal one needs stricter licence checks.
