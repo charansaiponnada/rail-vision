@@ -86,7 +86,7 @@ miss rate and its uncertainty instead.
 
 | Source | Use | Licence | Status |
 |---|---|---|---|
-| OSDaR23 | Obstacles, track, RGB and thermal | CC BY-SA 3.0 DE per catalogue record: credit it, share derivatives alike | Portal returned an error on 2027-01-01. Confirm licence and size there before download. |
+| OSDaR23 | Obstacles, track, RGB and thermal | Labels CC0 1.0, sensor data CC BY-SA 3.0 DE, stated in every label file: credit it, share derivatives alike | Licence confirmed. Images must be downloaded by hand in a browser, see docs/phase-0.md. |
 | RailSem19 (8,500 images) | Track segmentation | Terms are bundled with the download | **Not verified** |
 | GERALD (5,000 images, German signals) | Signal detection | Not found | **Not verified**. Images come from YouTube cab-view videos. |
 | FRSign (100,000+ images, French signals) | Signal lights | Site says open source, no licence named | **Not verified** |
@@ -122,8 +122,9 @@ Each phase ends with test results, a list of what is untested, and a stop for ap
 | **4. Signals** | Detection, aspect classifier, fail-safe | Confusion matrix, fail-safe tests pass |
 | **5. Alerts and demo** | Alert engine, sounds, log, overlay | End-to-end video with correct sounds |
 | **6. Latency and fog** | Per-stage timing, synthetic fog | Gap report against the specification |
+| **7. Digital twin (optional)** | Synthetic signals, placed obstacles and depth-based fog, built from real track geometry. Gaussian splatting only if that is too unrealistic | Synthetic results reported apart from real ones |
 
-**Suggested order: 0, 1, 2, 5a, 3, 4, 5b, 6.** 5a is an obstacle-only demo, matching the PRD's
+**Order: 0, 1, 2, 5a, 3, 4, 5b, 6, then 7 if wanted.** 5a is an obstacle-only demo, matching the PRD's
 first demo. It needs no GPU training. 5b adds signals after Phase 4.
 
 ### Scorer (Phase 0)
