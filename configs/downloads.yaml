@@ -1,0 +1,10 @@
+# Files fetched by scripts/download.py. Credit the authors when showing anything made from them.
+files:
+  - path: models/yolox_s.onnx
+    url: https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_s.onnx
+    sha256: c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063
+    licence: Apache-2.0
+  - path: data/commons/tosno.webm
+    commons_title: ChS200-006 cab ride, Tosno station.webm
+    sha256: 0d47f78b2996b81620c4970178ef61702e26a95c65d8c48df9e169a161e306c1
+    licence: CC BY 3.0
