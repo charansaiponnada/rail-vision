@@ -1,0 +1,18 @@
+# Settings for the demo clip "ChS200-006 cab ride, Tosno station" (Wikimedia Commons, CC BY 3.0).
+video: data/commons/tosno.webm
+# Cab view only. After this the camera turns to the cab interior.
+frames: [0, 700]
+# Russian broad gauge 1.520 m plus one rail head of 0.07 m. India would be 1.746 m.
+rail_spacing_m: 1.59
+mount:
+  # Measured by hand from a few frames. The camera is hand-held, so the search ranges are wide.
+  horizon_row: 340
+  vanishing_column: 690
+  left_slope: 0.0
+  right_slope: 0.54
+  search_rows: 100
+  search_columns: 80
+# Below this the track is treated as not found.
+min_contrast: 6
+# Not known. Assumes a phone camera with about 60 degrees of view, so distances are rough.
+focal_px: 1100

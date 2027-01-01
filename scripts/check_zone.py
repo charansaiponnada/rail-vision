@@ -15,36 +15,15 @@ from pathlib import Path
 
 import numpy as np
 import raillabel
-from raillabel.format import Camera, Poly2d, Poly3d
+from raillabel.format import Poly2d, Poly3d
 
+from railvision.camera import CameraModel
 from railvision.track import track_from_labels
 from railvision.zone import ZONE_MARGIN_M, DangerZone
 
 # OSDaR23 image labels follow the outer rail edges: 1.435 m gauge plus two rail heads.
 SPACING_M = 1.435 + 2 * 0.07
 DISTANCES_M = (20, 30, 40, 50, 60, 70, 80, 90)
-
-
-def project(camera: Camera, points: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Project lidar points into the image. Lens distortion is ignored.
-
-    Sensor axes are x forward, y left, z up. Returns (x, y) pixels and depth along the camera axis.
-    """
-    q, p = camera.extrinsics.quat, camera.extrinsics.pos
-    x, y, z, w = q.x, q.y, q.z, q.w
-    rotation = np.array(
-        [
-            [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
-            [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
-            [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
-        ]
-    )
-    seen = (points - np.array([p.x, p.y, p.z])) @ rotation
-    k = camera.intrinsics.camera_matrix
-    pixels = np.stack(
-        [k[2] - k[0] * seen[:, 1] / seen[:, 0], k[6] - k[5] * seen[:, 2] / seen[:, 0]], axis=1
-    )
-    return pixels, seen[:, 0]
 
 
 def own_rails(frame, scene, kind: type, sensor: str) -> dict[str, np.ndarray]:
@@ -67,7 +46,8 @@ def main() -> None:
     arguments = parser.parse_args()
     scene = raillabel.load(arguments.labels)
     camera = scene.sensors[arguments.camera]
-    focal = camera.intrinsics.camera_matrix[0]
+    model = CameraModel.from_osdar(camera)
+    focal = model.focal_px
 
     errors = defaultdict(list)
     for frame in scene.frames.values():
@@ -82,7 +62,7 @@ def main() -> None:
                 if distance > rail[-1, 0]:
                     continue
                 y = np.interp(distance, rail[:, 0], rail[:, 1]) + sign * ZONE_MARGIN_M
-                pixels, depth = project(camera, np.array([[distance, y, 0.0]]))
+                pixels, depth = model.project(np.array([distance, y, 0.0]))
                 column, row = pixels[0]
                 if row >= camera.intrinsics.height_px:
                     continue
