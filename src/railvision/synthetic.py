@@ -50,3 +50,26 @@ def _figure() -> tuple[np.ndarray, np.ndarray]:
         cv2.ellipse(canvas, (20, 166), (8, 4), 0, 0, 360, hair, -1)
         cv2.ellipse(canvas, (40, 166), (8, 4), 0, 0, 360, hair, -1)
     return figure, mask
+
+
+def draw_signal_head(
+    lamps: dict[int, str], height_px: int, sky: int = 190, glow: float = 1.0, seed: int = 0
+) -> np.ndarray:
+    """Draw a four-lamp signal head filling most of a picture `height_px` tall.
+
+    `lamps` maps positions, 0 at the top, to "red", "yellow" or "green". `glow` below 1 dims the lit
+    lamps. The picture is blurred and given noise after it is reduced to its final size.
+    """
+    colours = {"red": (40, 40, 250), "yellow": (30, 175, 255), "green": (170, 250, 40)}
+    large = np.full((400, 160, 3), sky, np.uint8)
+    cv2.rectangle(large, (35, 15), (125, 385), (32, 32, 32), -1)
+    for position in range(4):
+        centre = (80, 62 + 92 * position)
+        cv2.circle(large, centre, 34, (20, 20, 20), -1)
+        if position in lamps:
+            colour = tuple(int(c * glow) for c in colours[lamps[position]])
+            cv2.circle(large, centre, 27, colour, -1)
+    small = cv2.resize(large, (round(height_px * 0.4), height_px), interpolation=cv2.INTER_AREA)
+    small = cv2.GaussianBlur(small, (3, 3), 0.6).astype(np.float32)
+    small += np.random.default_rng(seed).normal(0, 6, small.shape)
+    return np.clip(small, 0, 255).astype(np.uint8)

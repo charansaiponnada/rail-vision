@@ -8,3 +8,16 @@ files:
     commons_title: ChS200-006 cab ride, Tosno station.webm
     sha256: 0d47f78b2996b81620c4970178ef61702e26a95c65d8c48df9e169a161e306c1
     licence: CC BY 3.0
+  # Photos of Indian signals, reduced to 960 px wide. Used by scripts/check_signals.py.
+  - {path: data/signals/safilguda.jpg, commons_title: Railway Signal Post at Safilguda.jpg, width: 960, licence: CC BY-SA 3.0}
+  - {path: data/signals/lallaguda.jpg, commons_title: Railway Signal at Lallaguda.jpg, width: 960, licence: CC BY-SA 3.0}
+  - {path: data/signals/trichy01.jpg, commons_title: Railway signal at Tiruchirappalli Junction railway station 01.jpg, width: 960, licence: CC BY-SA 4.0}
+  - {path: data/signals/trichy02.jpg, commons_title: Railway signal at Tiruchirappalli Junction railway station 02.jpg, width: 960, licence: CC BY-SA 4.0}
+  - {path: data/signals/trichy05.jpg, commons_title: Railway signal at Tiruchirappalli Junction railway station 05.jpg, width: 960, licence: CC BY-SA 4.0}
+  - {path: data/signals/trichy06.jpg, commons_title: Railway signal at Tiruchirappalli Junction railway station 06.jpg, width: 960, licence: CC BY-SA 4.0}
+  - {path: data/signals/trichy07.jpg, commons_title: Railway signal at Tiruchirappalli Junction railway station 07.jpg, width: 960, licence: CC BY-SA 4.0}
+  - {path: data/signals/trichy09.jpg, commons_title: Railway signal at Tiruchirappalli Junction railway station 09.jpg, width: 960, licence: CC BY-SA 4.0}
+  - {path: data/signals/trichy10.jpg, commons_title: Railway signal at Tiruchirappalli Junction railway station 10.jpg, width: 960, licence: CC BY-SA 4.0}
+  - {path: data/signals/trichy11.jpg, commons_title: Railway signal at Tiruchirappalli Junction railway station 11.jpg, width: 960, licence: CC BY-SA 4.0}
+  - {path: data/signals/trichy12.jpg, commons_title: Railway signal at Tiruchirappalli Junction railway station 12.jpg, width: 960, licence: CC BY-SA 4.0}
+  - {path: data/signals/trichy13.jpg, commons_title: Railway signal at Tiruchirappalli Junction railway station 13.jpg, width: 960, licence: CC BY-SA 4.0}
