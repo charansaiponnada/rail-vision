@@ -6,6 +6,20 @@ aspects and raises distinct alerts.
 
 **It is not certified and must never be used to control or advise a real train.**
 
+[![Four panels: camera picture, preprocessing, detection, danger zone](docs/media/demo.webp)](docs/media/demo.mp4)
+
+Real cab footage, processed by this project. Click for the full 28 seconds with sound.
+
+1. **Camera picture**, unchanged.
+2. **Preprocessing**: the far track enlarged for the detector, and a map of how rail-like each pixel
+   is, with the rails that were found in green.
+3. **Detection**: everything the model reports.
+4. **Danger zone and alerts**: 2.5 m either side of the rails, in red. White boxes are outside it.
+
+Nobody enters the danger zone in this clip. The three obstacle alarms in the full video are false.
+
+Video: "ChS200-006 cab ride, Tosno station", Wikimedia Commons, CC BY 3.0, modified.
+
 See [PLAN.md](PLAN.md) for the design and status, and [docs/](docs/) for the results of each phase.
 
 ## Setup
@@ -23,10 +37,11 @@ uv run pytest
 
 ```
 uv run python scripts/download.py
-uv run python scripts/demo.py configs/tosno.yaml
+uv run python scripts/demo.py configs/tosno.yaml --stages
 ```
 
-This writes `outputs/demo.mp4` and `outputs/events.jsonl`. It takes a few minutes without a GPU.
+This writes `outputs/stages.mp4` and `outputs/events.jsonl`. Without `--stages` the video shows only
+the last panel, as `outputs/demo.mp4`. It takes a few minutes without a GPU.
 
 ## Where it stands
 

@@ -10,7 +10,7 @@ import cv2
 import numpy as np
 
 from railvision.alerts import AlertEngine, Event, TrackedObstacle
-from railvision.detector import TRAFFIC_LIGHT, Detector, as_obstacles
+from railvision.detector import TRAFFIC_LIGHT, Detector, RawDetection, as_obstacles
 from railvision.fusion import detect_in_window, far_crop, merge
 from railvision.signals import Aspect, SignalMonitor, crop_box, read_aspect
 from railvision.track import CameraMount, RailTrack, find_track
@@ -44,6 +44,10 @@ class FrameResult:
 
     zone: DangerZone | None
     track_found: bool
+    # Everything the detector reported, before tracking and the zone filter.
+    raw: list[RawDetection]
+    # The part of the image that was enlarged for the second look, or None without a track.
+    window: tuple[int, int, int, int] | None
     obstacles: list[TrackedObstacle]
     signals: list[tuple[Box, Aspect | None]]
     aspect: Aspect | None
@@ -71,6 +75,7 @@ class Pipeline:
         self._zone: DangerZone | None = None
         self._track_seen_at: float | None = None
         self._loss_reported = False
+        self._found_last = False
 
     def process(
         self,
@@ -85,6 +90,7 @@ class Pipeline:
             found = self._find_track(image, t)
         with self._timed("detect, whole image"):
             raw = self.detector.run(image)
+        window = None
         if self._track is not None:
             with self._timed("detect, far crop"):
                 window = far_crop(image.shape, self._track, self.settings.crop_width_px)
@@ -101,17 +107,23 @@ class Pipeline:
             aspect = self._monitor.update([reading for _, reading in signals], signal_expected)
             events = self._alerts.update(t, frame, obstacles, aspect, speed_kmph)
             events += self._track_fault(frame, t, speed_kmph)
-        return FrameResult(self._zone, found, obstacles, signals, aspect, events)
+        return FrameResult(self._zone, found, raw, window, obstacles, signals, aspect, events)
 
     def _find_track(self, image: np.ndarray, t: float) -> bool:
         s = self.settings
-        recent = self._track_seen_at is not None and t - self._track_seen_at < 0.5
+        # The narrow search is ten times faster. Time alone must not decide: in live use one slow
+        # frame would then make the next search slow as well, and so on without end.
+        recent = self._found_last or (
+            self._track_seen_at is not None and t - self._track_seen_at < 0.5
+        )
+        self._found_last = False
         mount = s.mount.near(self._track) if self._track and recent else s.mount
         track = find_track(image, mount, s.rail_spacing_m)
         if track is None or track.contrast < s.min_contrast:
             return False
         self._track, self._track_seen_at, self._loss_reported = track, t, False
         self._zone = DangerZone(track, s.rail_spacing_m)
+        self._found_last = True
         return True
 
     def _locate(self, detection) -> TrackedObstacle:

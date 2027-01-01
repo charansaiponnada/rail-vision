@@ -4,7 +4,7 @@ import cv2
 import numpy as np
 import pytest
 
-from railvision.track import CameraMount, RailTrack, find_track
+from railvision.track import CameraMount, RailTrack, contrast_map, find_track
 from railvision.zone import DangerZone
 
 FOCAL, CAMERA_HEIGHT, HORIZON, CENTRE = 1000.0, 3.0, 300.0, 640.0
@@ -117,3 +117,14 @@ def test_crossed_rails_are_rejected():
     rows = np.array([1.0, 2.0])
     with pytest.raises(ValueError):
         DangerZone(RailTrack(rows, rows + 5, rows), 1.5)
+
+
+def test_contrast_map_is_strongest_on_the_rails():
+    image = draw(1.746)
+    track = find_track(image, mount(1.746), 1.746)
+    row = int(track.rows[-20])
+    strength = contrast_map(image, track, 1.746)[row]
+    for rail in (track.left[-20], track.right[-20]):
+        on_rail = strength[round(rail) - 2 : round(rail) + 3].max()
+        assert on_rail > 3 * np.median(strength) and on_rail > 5
+    assert not contrast_map(image, track, 1.746)[: int(track.rows[0])].any()

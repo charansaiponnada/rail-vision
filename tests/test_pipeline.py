@@ -6,6 +6,7 @@ import pytest
 from railvision.detector import RawDetection
 from railvision.pipeline import Pipeline, Settings, self_check
 from railvision.signals import Aspect
+from railvision.track import find_track
 from tests.test_track_zone import FOCAL, draw, mount, person_at
 
 SPACING = 1.746
@@ -61,3 +62,19 @@ def test_without_any_track_every_obstacle_counts_and_a_fault_is_logged():
 def test_self_check_reports_missing_model_and_video(tmp_path):
     faults = self_check(tmp_path / "none.onnx", tmp_path / "none.webm")
     assert len(faults) == 2
+
+
+def test_slow_frames_do_not_keep_the_track_search_slow(monkeypatch):
+    """After a success the narrow search is used, however long the frame took. A miss widens it."""
+    reach = []
+
+    def spy(image, used_mount, *rest):
+        reach.append(used_mount.search_columns)
+        return find_track(image, used_mount, *rest)
+
+    monkeypatch.setattr("railvision.pipeline.find_track", spy)
+    pipeline = Pipeline(Settings(mount(SPACING), SPACING, 6, FOCAL), FakeDetector())
+    for frame, image in enumerate([SCENE, SCENE, np.full_like(SCENE, 128), SCENE]):
+        pipeline.process(image, frame, frame * 2.0, 60, False)
+    wide, narrow = mount(SPACING).search_columns, 16
+    assert reach == [wide, narrow, narrow, wide]

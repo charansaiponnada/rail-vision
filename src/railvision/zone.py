@@ -30,7 +30,7 @@ class DangerZone:
         if (width <= 0).any():
             raise ValueError("The right rail must be to the right of the left rail")
         margin_px = width * margin_m / spacing_m
-        self._track = track
+        self.track = track
         self._spacing_m = spacing_m
         self._left = track.left - margin_px
         self._right = track.right + margin_px
@@ -44,7 +44,7 @@ class DangerZone:
         Above the last visible piece of rail the zone keeps its final width. That is wider than the
         truth, so a distant object is included rather than lost.
         """
-        rows = self._track.rows
+        rows = self.track.rows
         if row > rows[-1]:
             return _extend(rows, self._left, row), _extend(rows, self._right, row)
         return float(np.interp(row, rows, self._left)), float(np.interp(row, rows, self._right))
@@ -67,10 +67,10 @@ class DangerZone:
         Returns None where the rails are not visible, rather than extrapolate towards the horizon,
         where a one-row error can mean hundreds of metres.
         """
-        rows = self._track.rows
+        rows = self.track.rows
         if not rows[0] <= row:
             return None
-        width = self._track.right - self._track.left
+        width = self.track.right - self.track.left
         at_row = _extend(rows, width, row) if row > rows[-1] else np.interp(row, rows, width)
         return float(focal_px * self._spacing_m / at_row)
 
@@ -84,7 +84,7 @@ class DangerZone:
 
     def polygon(self) -> np.ndarray:
         """Return the outline as integer (x, y) points, for drawing."""
-        rows = self._track.rows
+        rows = self.track.rows
         left = np.stack([self._left, rows], axis=1)
         right = np.stack([self._right, rows], axis=1)[::-1]
         return np.round(np.concatenate([left, right])).astype(np.int32)

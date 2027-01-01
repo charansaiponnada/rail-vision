@@ -106,6 +106,22 @@ def find_track(
     )
 
 
+def contrast_map(image: np.ndarray, track: RailTrack, spacing_m: float) -> np.ndarray:
+    """Return how rail-like each pixel is, 0 to 30 grey levels. Used only to show how the search works.
+
+    The values are the ones `find_track` measures, with the rail width that `track` has in each row.
+    Rows outside the track are zero.
+    """
+    grey = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else image
+    totals = np.pad(np.cumsum(grey.astype(np.float32), axis=1), ((0, 0), (1, 0)))
+    rows = np.arange(int(track.rows[0]), int(track.rows[-1]) + 1)
+    width = np.interp(rows, track.rows, track.right - track.left)
+    result = np.zeros(grey.shape, np.float32)
+    columns = np.arange(grey.shape[1])[None]
+    result[rows] = _rail_contrast(totals, rows[:, None], columns, width[:, None], spacing_m)
+    return result
+
+
 def _fit_straight(
     totals: np.ndarray, mount: CameraMount, spacing_m: float, min_width_px: float
 ) -> tuple[float, float, float, float, float]:
