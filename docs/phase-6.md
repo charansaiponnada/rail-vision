@@ -14,8 +14,26 @@ Median over 700 frames of 1280 x 720 video, on the development laptop (Core i5-1
 
 This is processing time only. It leaves out the camera, video decoding and the sound output, and the
 rule that an object must be seen in three frames. The 200 ms target is for a desktop GPU, which was
-not available, so **it is untested**. At about 4 frames per second the laptop cannot keep up with
-live video.
+not available, so **it is untested**. At about 4 frames per second the laptop cannot
+process every frame of live video.
+
+## Live mode
+
+`scripts/live.py` processes video while it plays, always taking the newest frame. Same laptop, on
+battery, 28 s clip:
+
+| | |
+|---|---|
+| Frames processed | 82 of 700, or 2.9 per second |
+| Delay from frame to screen | median 348 ms, 95th percentile 394 ms |
+| Frames more than 1 s late | 1, the first |
+
+- **Other programs can spoil this.** Earlier runs on the busy laptop managed 4 to 8 frames in 28 s,
+  with delays of several seconds. The window now shows the delay, and a fault is logged above 1 s.
+- **Skipping frames weakens detection.** An object must be seen in three processed frames, which takes
+  about a second, or 55 m at 190 km/h. The three false obstacle alarms of the recorded demo did not
+  occur in this run. A real obstacle seen just as briefly would have been missed too.
+- A camera and a network stream use the same code but have not been tried.
 
 ## Synthetic fog
 

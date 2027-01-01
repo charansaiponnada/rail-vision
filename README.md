@@ -43,6 +43,17 @@ uv run python scripts/demo.py configs/tosno.yaml --stages
 This writes `outputs/stages.mp4` and `outputs/events.jsonl`. Without `--stages` the video shows only
 the last panel, as `outputs/demo.mp4`. It takes a few minutes without a GPU.
 
+## Run it live
+
+```
+uv run python scripts/live.py configs/tosno.yaml
+```
+
+This plays the clip at normal speed in a window and processes it as it plays, with sound (Windows
+only). Add `--stages` for the four panels. Without a GPU it manages about 3 frames per second and
+skips the rest. `--source` takes a camera number or network address instead of the clip. That has not
+been tried yet, and it needs a settings file that describes the camera.
+
 ## Where it stands
 
 - The danger zone matches lidar to within 0.85 m out to 90 m, on one real scene.
