@@ -74,6 +74,14 @@ class DangerZone:
         at_row = _extend(rows, width, row) if row > rows[-1] else np.interp(row, rows, width)
         return float(focal_px * self._spacing_m / at_row)
 
+    def height_m(self, box: Box) -> float | None:
+        """Estimate how tall an object is, or None where the rails are not visible.
+
+        Uses the rail spacing at the object's feet as the scale, so no focal length is needed.
+        """
+        metres_per_pixel = self.distance_m(box[3], focal_px=1.0)
+        return None if metres_per_pixel is None else (box[3] - box[1]) * metres_per_pixel
+
     def polygon(self) -> np.ndarray:
         """Return the outline as integer (x, y) points, for drawing."""
         rows = self._track.rows

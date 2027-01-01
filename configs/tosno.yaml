@@ -16,3 +16,16 @@ mount:
 min_contrast: 6
 # Not known. Assumes a phone camera with about 60 degrees of view, so distances are rough.
 focal_px: 1100
+
+# The recording has no speed data. A display filmed later in the clip shows 193 km/h.
+speed_kmph: 190
+# Stands in for the navigation system: when a signal for this track is expected, in seconds. Chosen
+# by watching the clip. Which signals really apply to this
+# track is not known.
+signals_expected_s: [[12.4, 13.6], [23.0, 26.4]]
+# Artificial figures, because nobody enters the danger zone in the clip. Each stands still while the
+# train approaches. lateral_m is from the track centre, positive to the right.
+synthetic_figures:
+  - {from_s: 6.0, distance_m: 180, lateral_m: 2.4}   # inside the zone, beside the right rail
+  - {from_s: 13.0, distance_m: 180, lateral_m: -6.0}  # outside the zone, must stay silent
+credit: "Video: 'ChS200-006 cab ride, Tosno station', Wikimedia Commons, CC BY 3.0, modified"

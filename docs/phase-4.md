@@ -25,7 +25,7 @@ Twelve daytime photos from Wikimedia Commons, heads found by the detector:
 
 Six of ten readable signals are right. None was read as less restrictive than the truth.
 
-**This is a very small sample.** Nine of the photos show one station, several the same signal. They
+**This is a very small sample.** Ten of the photos show one station, several the same signal. They
 were taken close up, with heads 71 to 561 px tall. There is no green photo at all. The housing check
 was corrected while these photos were in view, so they are not an untouched test set.
 

@@ -94,6 +94,12 @@ def test_distance_comes_from_the_gauge():
     assert zone.distance_m(row, FOCAL) is None
 
 
+def test_height_comes_from_the_gauge():
+    zone = straight_zone()
+    assert zone.height_m(person_at(2, 30)) == pytest.approx(1.7, rel=0.01)
+    assert zone.height_m(person_at(2, 400)) is None
+
+
 def test_wrong_gauge_changes_the_zone_width():
     # Using India's gauge on German track makes the 2.5 m margins 1.505/1.746 of their true size.
     spacing = 1.505
