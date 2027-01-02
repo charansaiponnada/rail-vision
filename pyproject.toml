@@ -2,6 +2,7 @@
 name = "railvision"
 version = "0.1.0"
 description = "Research prototype of an AI front camera for locomotives. Not certified for real train operation."
+license = "Apache-2.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "numpy",

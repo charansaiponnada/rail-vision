@@ -110,6 +110,12 @@ Run the tests with `uv run pytest` before sending a change.
   [Signals](docs/phase-4.md) · [Alerts](docs/phase-5.md) · [Speed, live mode and fog](docs/phase-6.md)
 - [Pipeline code](src/railvision/pipeline.py), the best place to start reading
 
+## ⚖️ Licence
+
+The code is free to use under the [Apache License 2.0](LICENSE). Keep the copyright notice and say what
+you changed. The demo video is not covered by it and stays under
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+
 **Credits.** Demo video: modified from "ChS200-006 cab ride, Tosno station", Wikimedia Commons,
 CC BY 3.0. Signal photos: Wikimedia Commons, CC BY-SA 3.0 and 4.0, [listed here](configs/downloads.yaml).
 Lidar check: [OSDaR23](https://data.fid-move.de/dataset/osdar23) labels, CC0 1.0. Detector: YOLOX-s by
