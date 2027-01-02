@@ -51,6 +51,17 @@ It is a promising start, not a finished system. All samples are small.
 Night, real fog, thermal cameras and Indian cab footage are untested. The
 [gap report](docs/phase-6.md#gap-report-against-the-specification) lists everything still missing.
 
+### 🧊 The same track in 3D
+
+[![Real cab camera on the left, its 3D reconstruction on the right, with the same detection run on both](docs/media/twin.webp)](docs/media/twin.mp4)
+
+*Left: real camera. Right: a 3D Gaussian splat of the same place, built from that video. Click for the
+full 12 seconds, at 40% speed.*
+
+The aim is to test the system on views that were never filmed. So far that is realistic for the track
+and danger zone: the rails were found in both pictures in all 120 frames, typically 1 pixel apart. It is
+not for obstacles, which mostly disappear in the blur far away. [How it was made](docs/phase-7.md).
+
 ### ✍️ Author
 
 Created by [Charan Sai Ponnada](https://github.com/charansaiponnada).
@@ -107,16 +118,17 @@ Run the tests with `uv run pytest` before sending a change.
 
 - [Plan](PLAN.md): design, risks and current status
 - [Track and danger zone](docs/phase-2.md) · [Far-track detection](docs/phase-3.md) ·
-  [Signals](docs/phase-4.md) · [Alerts](docs/phase-5.md) · [Speed, live mode and fog](docs/phase-6.md)
+  [Signals](docs/phase-4.md) · [Alerts](docs/phase-5.md) · [Speed, live mode and fog](docs/phase-6.md) ·
+  [3D track](docs/phase-7.md)
 - [Pipeline code](src/railvision/pipeline.py), the best place to start reading
 
 ## ⚖️ Licence
 
 The code is free to use under the [Apache License 2.0](LICENSE). Keep the copyright notice and say what
-you changed. The demo video is not covered by it and stays under
+you changed. The videos are not covered by it and stay under
 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
-**Credits.** Demo video: modified from "ChS200-006 cab ride, Tosno station", Wikimedia Commons,
+**Credits.** Both videos: modified from "ChS200-006 cab ride, Tosno station", Wikimedia Commons,
 CC BY 3.0. Signal photos: Wikimedia Commons, CC BY-SA 3.0 and 4.0, [listed here](configs/downloads.yaml).
 Lidar check: [OSDaR23](https://data.fid-move.de/dataset/osdar23) labels, CC0 1.0. Detector: YOLOX-s by
 Megvii, Apache-2.0.
