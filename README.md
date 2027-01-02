@@ -1,147 +1,116 @@
-# Rail Vision
+# 🚆 Rail Vision
 
-A front camera for locomotives that finds the track ahead, marks a danger zone around it, and warns
-the driver about obstacles and signals. It is a research prototype for Indian Railways challenge
-IC0000000170.
-
-> [!WARNING]
-> Not certified. Never use it to control or advise a real train.
+**An AI front camera that watches the track ahead of a train.**
 
 [![Camera picture, preprocessing, detection, and danger zone with alerts](docs/media/demo.webp)](docs/media/demo.mp4)
 
-*Real cab footage. Click for the full 28 seconds with sound. Nobody enters the danger zone in this
-clip, so the three obstacle alarms you will hear are false.*
+*Real cab footage. Click to watch the full 28 seconds with sound.*
 
-**Contents:** [How it works](#how-it-works) · [Results](#results) · [Get started](#get-started) ·
-[Use your own video](#use-your-own-video) · [Code](#code) · [Credits](#credits)
+> [!WARNING]
+> This is a research prototype. It is not certified, and must never control or advise a real train.
 
-## How it works
+## 🌟 Highlights
+
+- **Finds the rails by geometry**, with no training data, and follows them around curves
+- **Draws a 2.5 m danger zone** in real measurements, using the rail gauge as a ruler
+- **Looks twice at the far track** to catch distant people, down to 15 pixels tall in tests with drawn
+  figures
+- **Never guesses green**: a signal it expects but cannot read counts as Red
+- **Sounds different for every alert**, and logs each one with a snapshot
+- **Runs on an ordinary laptop** with no GPU, live at about 3 frames per second
+
+## ℹ️ Overview
+
+A train at 160 km/h covers a kilometre in under 23 seconds, so a driver needs the earliest warning
+possible. Rail Vision looks through a forward-facing camera, works out where the train is going, and
+warns about people, vehicles and animals in its path. It also reads signals.
 
 ```mermaid
 flowchart LR
-    V[Video frame] --> T[Find the rails]
-    V --> D[Detect objects]
-    T -->|enlarge the far track| D
-    T --> Z[Danger zone]
-    D --> F{Inside the zone?}
-    Z --> F
-    D --> S[Read signal aspect]
-    F -->|yes| A[Alert rules]
-    S --> A
-    A --> O[Sound, overlay, event log]
+    V[Video] --> T[Find rails] --> Z[Danger zone] --> A[Alerts]
+    V --> D[Detect objects] --> Z
+    D --> S[Read signals] --> A
 ```
 
-1. **Find the rails.** A geometric search looks for two thin lines the right distance apart, then
-   follows them around curves. No training is needed.
-2. **Mark the danger zone.** The rail gauge is a known width, so the rails act as a ruler in every
-   image row. The zone reaches 2.5 m beyond each rail.
-3. **Detect obstacles.** A YOLOX-s model looks at the whole picture, then again at an enlarged view of
-   the far track, where a person is only a few pixels tall.
-4. **Read signals.** Lamp colour and position give Red, Yellow, Double Yellow or Green.
-5. **Alert.** Each alert has its own sound, and the most urgent one plays first.
+It was built for Indian Railways challenge IC0000000170. Most of it is plain geometry and clear rules
+that you can read and test. Only object detection uses a neural network, the pretrained
+[YOLOX-s](https://github.com/Megvii-BaseDetection/YOLOX).
 
-### Safety rules
+### 📊 How well does it work?
 
-| Situation | What happens |
-|---|---|
-| An expected signal cannot be read | Red. The system never guesses Green |
-| Signal readings disagree | The more restrictive one is used |
-| The train is standing still | Obstacle sounds are muted, but still logged |
-| The speed is unknown | It counts as moving, so alerts stay on |
-| The track is lost | The last known zone is kept and a fault is logged |
+It is a promising start, not a finished system. All samples are small.
 
-## Results
-
-These come from small samples. They show what works so far, not how it would perform in service.
-
-| What was measured | Result | Tested on |
+| | Result | Tested on |
 |---|---|---|
-| Danger zone edge | Within 0.85 m of lidar, out to 90 m | One real scene, 10 frames, rails marked by hand |
-| Signal aspect | 6 of 10 right, none read as less restrictive than it was | Real photos of Indian signals, no Green among them |
-| Smallest person found | 15 px tall with the enlarged view, 60 px without | Drawn figure in 19 real frames |
-| False obstacle alarms | **About 390 per hour** (95% interval 80 to 1130) | The 28 s demo clip |
-| Processing time | 233 ms per frame | Laptop CPU, no GPU |
+| ✅ Danger zone | Within 0.85 m of lidar, out to 90 m | One real scene, rails marked by hand |
+| ✅ Signals | 6 of 10 right, and no mistake on the unsafe side | Real photos from India, none showing Green |
+| ⚠️ Speed | 233 ms per frame | Laptop without a GPU |
+| ❌ False alarms | About 390 per hour, far too many | The clip above, where all three obstacle alarms are false |
+| ❔ Missed obstacles | Not measured yet | Needs labelled railway images |
 
-**What is missing**
+Night, real fog, thermal cameras and Indian cab footage are untested. The
+[gap report](docs/phase-6.md#gap-report-against-the-specification) lists everything still missing.
 
-- There are far too many false alarms. The detector has not been trained on railway scenes yet.
-- The miss rate on real labelled images is unknown.
-- Thermal images, night, real fog and Indian cab footage are untested.
-- In dense fog, the range the challenge asks for is beyond any ordinary camera.
+### ✍️ Author
 
-The [gap report](docs/phase-6.md#gap-report-against-the-specification) compares every requirement
-with the current state.
+Created by [Charan Sai Ponnada](https://github.com/charansaiponnada).
 
-## Get started
+## 🚀 Usage
 
-You need Python 3.12, [uv](https://docs.astral.sh/uv/) and, for the recorded demo,
-[ffmpeg](https://ffmpeg.org/). No GPU is required.
+Watch it work live, in a window with sound (Windows only):
 
+```bash
+uv run python scripts/live.py configs/tosno.yaml
 ```
+
+Or make a video like the one above:
+
+```bash
+uv run python scripts/demo.py configs/tosno.yaml --stages
+```
+
+The video, event log and alert snapshots are saved in `outputs/`. Every alert becomes one line in the
+log, shortened here:
+
+```json
+{"t": 12.4, "frame": 310, "type": "signal", "class": "red", "speed_kmph": 190.0, "alert": "red"}
+```
+
+To use your own footage, copy [`configs/tosno.yaml`](configs/tosno.yaml) and describe your camera and
+track gauge. Please don't go onto railway property to film.
+
+## ⬇️ Installation
+
+You need [Git](https://git-scm.com/), [uv](https://docs.astral.sh/uv/getting-started/installation/)
+and, to make videos, [ffmpeg](https://ffmpeg.org/). uv installs the right Python version for you.
+
+```bash
 git clone https://github.com/charansaiponnada/rail-vision
 cd rail-vision
 uv sync
 uv run python scripts/download.py
 ```
 
-The last step downloads about 75 MB: the model, the demo clip and twelve signal photos.
+The last line downloads the model and sample media, about 75 MB. Developed and tested on Windows 11.
 
-**Make the demo video.** This takes a few minutes and writes `outputs/stages.mp4`, an event log and a
-snapshot of every alert.
+## 💭 Feedback and contributing
 
-```
-uv run python scripts/demo.py configs/tosno.yaml --stages
-```
+Found a problem or have an idea? [Open an issue](https://github.com/charansaiponnada/rail-vision/issues).
+Two things would help most:
 
-**Run it live.** This plays the clip at normal speed and processes it as it plays, with sound. It
-works on Windows only. Without a GPU it handles about 3 frames per second and skips the rest.
+- **Cab footage from Indian railways** that you have permission to share
+- **Experience training detectors** on railway scenes, to bring the false alarms down
 
-```
-uv run python scripts/live.py configs/tosno.yaml
-```
+Run the tests with `uv run pytest` before sending a change.
 
-**Run the tests.**
+## 📖 Learn more
 
-```
-uv run pytest
-```
+- [Plan](PLAN.md): design, risks and current status
+- [Track and danger zone](docs/phase-2.md) · [Far-track detection](docs/phase-3.md) ·
+  [Signals](docs/phase-4.md) · [Alerts](docs/phase-5.md) · [Speed, live mode and fog](docs/phase-6.md)
+- [Pipeline code](src/railvision/pipeline.py), the best place to start reading
 
-## Use your own video
-
-Copy [`configs/tosno.yaml`](configs/tosno.yaml) and change it to match your camera. These settings
-matter most:
-
-| Setting | Meaning |
-|---|---|
-| `rail_spacing_m` | Gauge plus one rail head: 1.746 for Indian broad gauge, 1.505 for standard gauge |
-| `mount` | Where the rails meet in the picture, and how they spread towards the train |
-| `focal_px` | Focal length in pixels. Distances are only as good as this number |
-| `signals_expected_s` | When a signal is expected, in seconds |
-
-For a camera or network stream, add `--source 0` or `--source rtsp://...` to the live command. This has
-not been tried with a real camera yet.
-
-Do not go onto railway property to record video.
-
-## Code
-
-| Path | Contents |
-|---|---|
-| [`src/railvision/`](src/railvision) | The library. [`pipeline.py`](src/railvision/pipeline.py) joins the stages, [`alerts.py`](src/railvision/alerts.py) holds the alert rules |
-| [`scripts/`](scripts) | Demo, live mode, and the checks behind the results above |
-| [`configs/`](configs) | Camera settings and the download list |
-| [`docs/`](docs) | Decisions, results and limits, one page per phase |
-| [`PLAN.md`](PLAN.md) | Design, risks and current status |
-
-Each result can be reproduced: [zone](docs/phase-2.md), [far-track view](docs/phase-3.md),
-[signals](docs/phase-4.md), [alerts](docs/phase-5.md), [speed and fog](docs/phase-6.md).
-
-## Credits
-
-- **Demo clip:** "ChS200-006 cab ride, Tosno station", Wikimedia Commons, CC BY 3.0. The video on this
-  page is a modified version.
-- **Signal photos:** Wikimedia Commons, CC BY-SA 3.0 and 4.0, listed in
-  [`configs/downloads.yaml`](configs/downloads.yaml). Not included here.
-- **Zone check and tests:** one label file from [OSDaR23](https://data.fid-move.de/dataset/osdar23),
-  CC0 1.0.
-- **Detector:** [YOLOX-s](https://github.com/Megvii-BaseDetection/YOLOX) by Megvii, Apache-2.0.
+**Credits.** Demo video: modified from "ChS200-006 cab ride, Tosno station", Wikimedia Commons,
+CC BY 3.0. Signal photos: Wikimedia Commons, CC BY-SA 3.0 and 4.0, [listed here](configs/downloads.yaml).
+Lidar check: [OSDaR23](https://data.fid-move.de/dataset/osdar23) labels, CC0 1.0. Detector: YOLOX-s by
+Megvii, Apache-2.0.
