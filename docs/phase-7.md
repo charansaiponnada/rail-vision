@@ -102,6 +102,12 @@ same point files. Only the facts were used, no code.
 
 ## Result 1: a real clip rebuilt from the camera alone
 
+[![Real cab camera and its Gaussian splat, with the same detection run on both](media/twin.webp)](media/twin.mp4)
+
+[Video](media/twin.mp4), 12 seconds at 40% speed. Top: the real camera and the splat from the same
+position. Bottom: the same program on each. Real footage only, modified from "ChS200-006 cab ride, Tosno
+station", Wikimedia Commons, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+
 120 frames (60 to 179, 4.8 s) of the cab clip, every tenth one kept out of training.
 
 1. COLMAP 4.2.1 found the camera path. All 120 frames joined, with a mean error of 0.68 px, on a nearly
