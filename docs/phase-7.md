@@ -1,0 +1,163 @@
+# Phase 7: digital twin of the track
+
+A 3D scene of railway track that can be viewed from the cab, built from lidar as flat Gaussians. It is
+meant to help test the camera system later. It does not replace the detector or real footage.
+
+**State: the converter and viewer work on synthetic lidar. No real track has been built yet**, because
+the OSDaR23 sensor files must be downloaded by hand.
+
+## What was built
+
+- `twin/surfels.py` turns points into Gaussians, writes a splat `.ply` and measures the error.
+- `twin/scan.py` merges the scans of a moving train into one cloud.
+- `twin/osdar_scans.py` reads OSDaR23 points, positions and pictures. Not yet run on real files.
+- `twin/overlay.py` draws the rails, the 2.5 m zone and a line every 10 m as a second splat file.
+- `twin/simulate.py` makes synthetic lidar scans for the tests.
+- `scripts/build_twin.py` runs all of it. `scripts/view_twin.html` shows the result in a browser.
+
+No new Python dependency was needed.
+
+## Feasibility
+
+**Has it been done for rail?** Yes, once that we found.
+[RailGauss-SLAM](https://github.com/Cenvoil/semantic-railgauss-slam) (BSD-3-Clause) trains Gaussian
+splats on OSDaR23 sequences 1.2, 3.1 and 5.1. Its README reports a picture match of 16.5 dB PSNR on
+5.1, which is low, and about 22.6 GB of GPU memory. With the recorded train positions its path error on
+5.1 was about 3 cm. Without them it failed, by 23 m. These are its authors' figures, not ours.
+
+**Does lidar without camera matching make sense?** Yes. [SurfFill](https://arxiv.org/abs/2512.03010)
+also starts flat Gaussians from a lidar scan. Its authors then train on photos, which we cannot do here.
+
+**What one forward drive can rebuild:**
+
+| Can | Cannot |
+|---|---|
+| Ground, rails, platforms and masts near the track | The far side of anything. Each object is seen from one direction |
+| Views from the recorded path, at other positions along it | Views well to the side |
+| Distances, when they come from lidar | Distances straight ahead from the camera alone |
+| Things that stand still | People and vehicles, which smear along their path |
+
+- **Sideways views.** On nuScenes road scenes, moving the camera 3 m sideways worsened the image error
+  (FID, lower is better) of Street Gaussians from 26.9 to 95.3
+  ([ExtraGS, table 2](https://arxiv.org/html/2508.15529v2)). A train stays on its rails, so this matters
+  less here than for cars.
+- **Camera only.** Driving 10 m forward with the 4609 px OSDaR23 lens, one pixel of matching error on a
+  point 3.6 m off the line of travel gives a depth error of about 0.3 m at 50 m, 2.6 m at 100 m and 22 m
+  at 200 m. On the line of travel itself there is no depth information at all. This is calculated, not
+  measured.
+
+### Tools
+
+Licences were read from each repository on 2027-01-02.
+
+| Tool | Licence | Needs CUDA | Use here |
+|---|---|---|---|
+| [Original 3DGS](https://github.com/graphdeco-inria/gaussian-splatting) | Non-commercial research only | Yes | Avoid |
+| [2D Gaussian Splatting](https://github.com/hbb1/2d-gaussian-splatting) | Non-commercial research only | Yes | Avoid |
+| [gsplat](https://github.com/nerfstudio-project/gsplat) | Apache 2.0 | Yes | **First choice for training.** Has flat Gaussians. Avoid its two `inria_wrapper` functions, which call the code above |
+| [SplatAD](https://github.com/carlinds/splatad) | Apache 2.0 | Yes, built on gsplat | Renders lidar as well as camera |
+| [Brush](https://github.com/ArthurBrussee/brush) | Apache 2.0 | No, lists Intel support | Could train here. Not tried |
+| [OpenSplat](https://github.com/WebODM/OpenSplat) | AGPL-3.0 | No, but about 100 times slower on CPU | Avoid, for the licence |
+| [Spark](https://github.com/sparkjsdev/spark) | MIT | No | **Used** in the viewer |
+| [SuperSplat](https://github.com/playcanvas/supersplat) | MIT | No | Editing splats. Opening our file in it was not tested |
+
+## Data
+
+**Chosen: OSDaR23 sequence `5_station_bergedorf_5.1`.** It has 100 frames over about 101 m, roughly 1 m
+per frame, on nearly straight track through a station. The movement fills the gaps between lidar lines.
+It belongs to the training split, both in the dataset's own suggestion and in ours, so using it does not
+touch test data.
+
+| | |
+|---|---|
+| Where | <https://data.fid-move.de/dataset/osdar23>, in a browser. The site has a bot check and this project does not work around it |
+| File | The zip for `5_station_bergedorf_5.1`. It cannot be downloaded in parts |
+| Size | 8.69 GB zipped, about 9.1 GB unpacked, **as reported by RailGauss-SLAM**. We could not check it |
+| Keep | `lidar/`, `novatel_oem7_inspva/`, `rgb_center/` and the `*_labels.json` file, in `data/osdar23/5_station_bergedorf_5.1/` |
+| Delete | The zip and every other folder |
+| Licence | Sensor data CC BY-SA 3.0 DE. A twin made from it must credit OSDaR23 and carry the same licence if shared. Labels CC0 1.0 |
+
+**Rejected: the cab clip `tosno.webm`.** One camera, no lidar, unknown lens and no scale, at up to
+190 km/h in snow.
+
+**File layouts** come from the RailGauss-SLAM scripts and from
+[a segmentation project](https://github.com/nmuenger/Railway-3D-semantic-segmentation) that reads the
+same point files. Only the facts were used, no code.
+
+## Decisions
+
+- **Position, size and direction from the 12 nearest points.** The direction of least spread is the
+  surface normal. Each Gaussian is 5 mm thick, so it is flat but valid in ordinary 3D viewers.
+- **Error is measured to a disc with an edge**, not to an endless plane, so a hole counts as an error.
+- **Whole frames are held out**, every tenth one. Leaving out random points would hide position errors,
+  because their neighbours from the same scan share the same error.
+- **Labelled people, vehicles and animals are removed.** Trains are kept, so a moving one will smear.
+- **The overlay is a separate file**, so it never mixes with measured geometry. It uses the rails
+  labelled in the first frame, which end at about 97 m in the label file we have.
+- **Videos use real recordings only.** The synthetic scene is for tests and is not shown in any video.
+
+## Results, synthetic only
+
+Flat ground with box-shaped rails, a platform and masts. 20 mm of range noise, exact positions, points
+every 50 mm. 50 frames, 1 m apart: 45 to build 854,519 surfels, 5 held out.
+
+| Range | Points | Median error | 95th percentile | Over 0.2 m |
+|---|---|---|---|---|
+| 0–25 m | 83,116 | 1 mm | 11 mm | 0.0% |
+| 25–50 m | 32,955 | 0 mm | 3 mm | 0.0% |
+| 50–100 m | 14,071 | 0 mm | 20 mm | 0.2% |
+
+**This shows the conversion is right, not that a real scene will be this good.** The figures are small
+because range noise slides along flat ground instead of lifting off it. Real ballast, plants and position
+errors are all missing. Moving the held-out frame up by 100 mm raises the median error above 70 mm, so a
+wrong position does show.
+
+**Rails come out in the right place but facing the wrong way.** In a 30-frame run the median error on
+rail tops was 3 mm (418 points), but their surfels were tilted by a median of 63°, against 3° on open
+ground. A rail head is 70 mm wide, narrower than the patch of 12 neighbours. Settings tried, 27 frames to
+50 m:
+
+| Spacing, neighbours | Rail tilt | Ground tilt | 95th percentile error |
+|---|---|---|---|
+| **50 mm, 12 (used)** | 63° | 2.6° | 14 mm |
+| 50 mm, 6 | 33° | 6.2° | 44 mm |
+| 30 mm, 12 | 45° | 3.6° | 16 mm |
+| 30 mm, 8 | 19° | 5.8° | 33 mm |
+
+Fewer neighbours follow the rail better but leave more gaps. Training on images is the proper remedy.
+
+**Viewer.** The 58 MB scene loaded in a browser on the laptop with the axes, rails, zone and distance
+lines in the right places, and the distance slider and overlay switch worked. Gaps between scan lines are
+visible on the ground close to the start. Frame rate was not measured.
+
+## Not tested
+
+- **Anything real.** No lidar, position or picture file from OSDaR23 has been read.
+- Whether the position receiver's axes match the vehicle's, and where its antenna sits. Check this first:
+  an error would show as doubled rails and a large held-out error.
+- Time and memory on a real sequence, which has several times more points per frame than the synthetic one.
+- Colours from real pictures. Everything else here used plain colours.
+- Curved track in the viewer, whose slider moves in a straight line.
+- Using the twin to test the detector, signals or fog. Nothing renders a picture or depth map from it yet.
+
+## What a GPU would add
+
+Training with gsplat would start from these surfels and adjust them to match the camera pictures, with
+the lidar depth as a check. That should sharpen colours, close small gaps and straighten the rails. It
+would not reveal surfaces the train never saw, or make distant objects sharp. The one published rail
+result above needed about 23 GB of GPU memory, so a free 16 GB cloud GPU may be too small without
+reducing the scene. Training needs PyTorch and a CUDA GPU, and both need the owner's approval.
+
+## Blockers
+
+1. **Data.** The owner must download sequence 5.1 in a browser, about 8.7 GB.
+2. **GPU.** Needed only for training, after the untrained twin has been checked on real data.
+
+## How to run
+
+```
+uv run python scripts/build_twin.py data/osdar23/5_station_bergedorf_5.1
+uv run python -m http.server --bind 127.0.0.1
+```
+
+Then open <http://127.0.0.1:8000/scripts/view_twin.html?scene=5_station_bergedorf_5.1>.

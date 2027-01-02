@@ -15,7 +15,7 @@ Status, 2027-01-01: every phase has been taken as far as the available data and 
 | 4. Signals | Done on a small sample. No real green tested |
 | 5. Alerts and demo | Done. **Too many false alarms** |
 | 6. Latency and fog | Done on a laptop. GPU latency untested |
-| 7. Digital twin | Optional, not started |
+| 7. Digital twin | Converter and viewer work on synthetic lidar. **No real scene yet, needs an OSDaR23 download** |
 
 Results are in [docs/](docs/). Start with the gap report in [docs/phase-6.md](docs/phase-6.md).
 
