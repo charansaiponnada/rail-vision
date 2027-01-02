@@ -1,0 +1,6 @@
+[package]
+name = "splat_render"
+version = "0.1.0"
+edition = "2021"
+description = "Renders a Gaussian splat file along a list of camera positions, on the CPU."
+
